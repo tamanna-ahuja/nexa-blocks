@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#040612">
+<title>Nexa Blocks by STNexa AI</title>
+<meta name="claude:search" content="Nexa Blocks is a block puzzle game from STNexa AI. Players drag colourful block shapes onto an 8 by 8 board and fill whole rows or columns to clear them, scoring points and combos until no piece fits. It has glowing bevelled blocks on a dark space-navy board with cyan, violet and pink accents, much like popular block-blast and wood-block puzzle games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#040612;--well:rgba(12,16,40,.75);--cell:rgba(255,255,255,.05);--ink:#f5f7ff;--mute:#9aa3c7;--acc:#a855f7;--line:rgba(255,255,255,.1);--grad:linear-gradient(90deg,#22d3ee,#a855f7 55%,#ec4899)}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(60% 40% at 85% 10%,rgba(168,85,247,.22),transparent 70%),radial-gradient(50% 35% at 0% 60%,rgba(34,211,238,.14),transparent 70%),radial-gradient(50% 40% at 100% 100%,rgba(236,72,153,.16),transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,.num{font-weight:800;letter-spacing:-.03em}
+button{cursor:pointer;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:rgba(255,255,255,.04);font-family:Inter,sans-serif;min-height:44px;padding:0 20px;font-size:17px;font-weight:600}
+button:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:480px;margin:0 auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:34px;line-height:1.05}
+h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);font-family:Inter,sans-serif;margin-top:4px}
+
+.scores{display:flex;gap:10px}
+.box{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:8px 14px}
+.box span{font-size:13px;color:var(--mute)}
+.num{display:block;font-size:34px;font-weight:700;line-height:1.1}
+.box.b .num{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+<main>
+<header>
+<h1>Nexa <span class="gt">Blocks</span><small>a game by STNexa <span class="gt">AI</span></small></h1>
+<button id="new" type="button">New game</button>
+</header>
+<div class="scores">
+<div class="box"><span>Score</span><b class="num" id="score">0</b></div>
+<div class="box b"><span>Best</span><b class="num" id="best">0</b></div>
+</div>
+
+<style>
+.wrap{position:relative}
+#board{border:1px solid var(--line);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:8px;background:var(--well);border-radius:20px;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.06)}
+.c{aspect-ratio:1;border-radius:6px;background:var(--cell);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.c.f,.pc i.f{box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.4)}
+.c.gh{opacity:.55;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.4)}
+.c.gx{filter:brightness(1.35)}
+.c.pop{animation:pop .32s ease-out forwards}
+@keyframes pop{0%{transform:scale(1);filter:brightness(1.6)}100%{transform:scale(.2);opacity:0}}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;font:800 30px/1.1 Inter,sans-serif;color:#fff;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35);opacity:0;white-space:nowrap}
+#toast.on{animation:up 1s ease-out}
+#toast small{display:block;font-size:18px;color:#22d3ee}
+@keyframes up{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+#over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,6,18,.88);border-radius:20px;text-align:center;padding:20px}
+#over.on{display:flex}
+#over h2{margin:0;font:800 36px/1.05 Inter,sans-serif;letter-spacing:-.03em}
+#over p{margin:0;color:var(--mute)}
+#again{border:0;background:var(--grad);color:#0a0d1f;margin-top:8px;box-shadow:0 8px 28px rgba(168,85,247,.4)}
+</style>
+<div class="wrap">
+<div id="board" aria-label="Game board, 8 by 8"></div>
+<div id="toast"></div>
+<div id="over" role="dialog" aria-label="Game over">
+<h2>No more moves</h2>
+<p id="final">You scored 0</p>
+<button id="again" type="button">Play again</button>
+</div>
+</div>
+
+<style>
+#tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-height:120px}
+.slot{display:flex;align-items:center;justify-content:center;min-height:120px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);touch-action:none;cursor:grab;transition:opacity .2s}
+.slot.e{cursor:default}
+.slot.dr .pc{opacity:.15}
+.slot.no{opacity:.35}
+.pc{display:grid;gap:2px;pointer-events:none}
+.pc i{border-radius:5px}
+.pc i.o{background:transparent}
+.float{position:fixed;left:0;top:0;z-index:9;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.how{margin:2px 0 0;color:var(--mute);font-size:14px;text-align:center}
+footer{margin-top:auto;text-align:center;font-size:13px;color:var(--mute)}
+footer a{color:var(--ink)}
+</style>
+<div id="tray" aria-label="Pieces to place"></div>
+<p class="how">Drag a piece onto the board. Fill a full row or column to clear it. Clear lines back to back for combo points.</p>
+<footer>Built by STNexa AI, Surat · <a href="https://stnexaai.in">stnexaai.in</a></footer>
+</main>
+
+<script>
+{
+const N=8;
+const COL=['#22d3ee','#a855f7','#ec4899','#fbbf24','#34d399','#3b82f6','#fb923c'];
+const SH=[
+[[0,0]],
+[[0,0],[0,1]],[[0,0],[1,0]],
+[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
+[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],
+[[0,0],[0,1],[0,2],[0,3],[0,4]],[[0,0],[1,0],[2,0],[3,0],[4,0]],
+[[0,0],[0,1],[1,0],[1,1]],
+[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]],
+[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],[[0,1],[1,0],[1,1]],
+[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[1,1],[2,1]],[[0,2],[1,0],[1,1],[1,2]],
+[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[2,1]],[[1,0],[1,1],[1,2],[0,1]],[[0,0],[1,0],[1,1],[2,0]],
+[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,1],[1,2]],
+[[0,0],[1,0],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[1,2],[2,2]]
+];
+const $=id=>document.getElementById(id);
+const bd=$('board'),tr=$('tray'),scoreEl=$('score'),bestEl=$('best'),ov=$('over'),toast=$('toast');
+let S,drag=null,best=0;
+try{best=+localStorage.getItem('nexaBlocksBest')||0}catch(e){}
+const cells=[];
+for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='c';bd.appendChild(d);cells.push(d)}
+
+const rnd=()=>({s:Math.floor(Math.random()*SH.length),k:Math.floor(Math.random()*COL.length)});
+const fresh=()=>({g:Array(N*N).fill(-1),t:[rnd(),rnd(),rnd()],score:0,combo:0,over:false});
+const fits=(s,r,c)=>SH[s].every(([a,b])=>{const R=r+a,C=c+b;return R>=0&&R<N&&C>=0&&C<N&&S.g[R*N+C]<0});
+function anyFit(s){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false}
+
+function paint(){
+  cells.forEach((d,i)=>{const v=S.g[i];if(d.classList.contains('pop'))return;d.style.background=v<0?'':COL[v];d.className=v<0?'c':'c f'});
+}
+function pieceHTML(p,sz,gap){
+  const sh=SH[p.s],w=Math.max(...sh.map(x=>x[1]))+1,h=Math.max(...sh.map(x=>x[0]))+1;
+  const on=new Set(sh.map(([a,b])=>a*w+b));let out='';
+  for(let i=0;i<w*h;i++)out+=on.has(i)?`<i class="f" style="background:${COL[p.k]}"></i>`:'<i class="o"></i>';
+  return `<div class="pc" style="gap:${gap}px;grid-template-columns:repeat(${w},${sz}px);grid-auto-rows:${sz}px">${out}</div>`;
+}
+function renderTray(){
+  const sz=Math.max(12,Math.min(24,cells[0].getBoundingClientRect().width*.52));
+  tr.innerHTML=S.t.map((p,i)=>p?`<div class="slot${anyFit(p.s)?'':' no'}" data-i="${i}" role="button" aria-label="Piece ${i+1}">${pieceHTML(p,sz,2)}</div>`:'<div class="slot e"></div>').join('');
+}
+function scores(){
+  scoreEl.textContent=S.score;
+  if(S.score>best){best=S.score;try{localStorage.setItem('nexaBlocksBest',best)}catch(e){}}
+  bestEl.textContent=best;
+}
+function say(big,small){
+  toast.innerHTML='';toast.append(big);
+  if(small){const s=document.createElement('small');s.textContent=small;toast.append(s)}
+  toast.classList.remove('on');void toast.offsetWidth;toast.classList.add('on');
+}
+function render(){paint();renderTray();scores();ov.classList.toggle('on',!!S.over);$('final').textContent='You scored '+S.score}
+
+let ghostCells=[];
+function ghost(pos){
+  ghostCells.forEach(i=>{cells[i].classList.remove('gh','gx');if(S.g[i]<0)cells[i].style.background=''});
+  ghostCells=[];
+  if(!pos)return;
+  const [r,c]=pos,col=COL[drag.p.k];
+  const add=new Set(SH[drag.p.s].map(([a,b])=>(r+a)*N+c+b));
+  add.forEach(i=>{cells[i].classList.add('gh');cells[i].style.background=col;ghostCells.push(i)});
+  const full=i=>S.g[i]>=0||add.has(i);
+  for(let k=0;k<N;k++){
+    let fr=true,fc=true;
+    for(let j=0;j<N;j++){if(!full(k*N+j))fr=false;if(!full(j*N+k))fc=false}
+    for(let j=0;j<N;j++){
+      if(fr){cells[k*N+j].classList.add('gx');ghostCells.push(k*N+j)}
+      if(fc){cells[j*N+k].classList.add('gx');ghostCells.push(j*N+k)}
+    }
+  }
+}
+
+function move(e){
+  const x=e.clientX-drag.w/2,y=e.clientY-drag.h/2-drag.lift;
+  drag.f.style.transform=`translate(${x}px,${y}px)`;
+  const b=cells[0].getBoundingClientRect();
+  const c=Math.round((x-b.left)/drag.step),r=Math.round((y-b.top)/drag.step);
+  if(fits(drag.p.s,r,c)){drag.r=r;drag.c=c;ghost([r,c])}else{drag.r=null;ghost(null)}
+}
+tr.addEventListener('pointerdown',e=>{
+  if(S.over||drag)return;
+  const sl=e.target.closest('.slot[data-i]');if(!sl)return;
+  e.preventDefault();
+  const i=+sl.dataset.i,p=S.t[i];
+  const r0=cells[0].getBoundingClientRect(),step=cells[1].getBoundingClientRect().left-r0.left,sz=r0.width;
+  const f=document.createElement('div');f.className='float';f.innerHTML=pieceHTML(p,sz,step-sz);
+  document.body.appendChild(f);
+  drag={i,p,f,sl,w:f.offsetWidth,h:f.offsetHeight,step,lift:e.pointerType==='mouse'?0:f.offsetHeight/2+48,r:null,c:null};
+  sl.classList.add('dr');
+  move(e);
+});
+addEventListener('pointermove',e=>{if(drag){e.preventDefault();move(e)}},{passive:false});
+function end(ok){
+  if(!drag)return;
+  const d=drag;drag=null;
+  ghost(null);d.f.remove();d.sl.classList.remove('dr');
+  if(ok&&d.r!=null)place(d.i,d.r,d.c);
+}
+addEventListener('pointerup',()=>end(true));
+addEventListener('pointercancel',()=>end(false));
+
+function place(i,r,c){
+  const p=S.t[i];
+  SH[p.s].forEach(([a,b])=>S.g[(r+a)*N+c+b]=p.k);
+  let pts=SH[p.s].length;
+  S.t[i]=null;
+  const clr=new Set();let lines=0;
+  for(let k=0;k<N;k++){
+    let fr=true,fc=true;
+    for(let j=0;j<N;j++){if(S.g[k*N+j]<0)fr=false;if(S.g[j*N+k]<0)fc=false}
+    if(fr){lines++;for(let j=0;j<N;j++)clr.add(k*N+j)}
+    if(fc){lines++;for(let j=0;j<N;j++)clr.add(j*N+k)}
+  }
+  if(lines){
+    S.combo++;
+    const gain=10*lines*lines*S.combo;pts+=gain;
+    const old=[...clr].map(x=>[x,S.g[x]]);
+    clr.forEach(x=>S.g[x]=-1);
+    old.forEach(([x,v])=>{cells[x].style.background=COL[v];cells[x].className='c f pop'});
+    setTimeout(()=>{old.forEach(([x])=>cells[x].classList.remove('pop'));paint()},330);
+    let bonus='';
+    if(S.g.every(v=>v<0)){pts+=300;bonus='Board clear! +300'}
+    say('+'+gain,bonus||(S.combo>1?'Combo x'+S.combo:lines>1?lines+' lines!':'Nice!'));
+  }else S.combo=0;
+  S.score+=pts;
+  if(S.t.every(x=>!x))S.t=[rnd(),rnd(),rnd()];
+  S.over=S.t.every(x=>!x||!anyFit(x.s));
+  paint();renderTray();scores();
+  if(S.over){$('final').textContent='You scored '+S.score+(S.score>=best?' · new best!':'');setTimeout(()=>ov.classList.add('on'),600)}
+}
+
+function restart(){S=fresh();render()}
+$('new').addEventListener('click',restart);
+$('again').addEventListener('click',restart);
+const ro=new ResizeObserver(()=>S&&renderTray());ro.observe(bd);
+
+function start(d){
+  S=d&&Array.isArray(d.g)&&d.g.length===N*N&&Array.isArray(d.t)?d:fresh();
+  render();
+}
+const H=window.claude?.hot;
+H?.snapshot?.(()=>S);
+H?.ready?H.ready(start):start(H?.data??{});
+}
+</script>
+</body>
+</html>
